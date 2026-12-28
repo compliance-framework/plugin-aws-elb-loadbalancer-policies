@@ -94,6 +94,13 @@ test_partly_collected_cloudtrail_events_skipped if {
 	data.compliance_framework.elbv2_asset_disposal.skip_reason with input as inp with data.require_disposal_audit_events as true # regal ignore:unresolved-reference
 }
 
+test_delete_event_read_before_cloudtrail_error_skipped if {
+	inp := record_with_errors("failed", [{"event_name": "DeleteLoadBalancer"}], [cloudtrail_error])
+	count(data.compliance_framework.elbv2_asset_disposal.violation) == 0 with input as inp with data.require_disposal_audit_events as true # regal ignore:unresolved-reference
+	reason := data.compliance_framework.elbv2_asset_disposal.skip_reason with input as inp with data.require_disposal_audit_events as true # regal ignore:unresolved-reference
+	contains(reason, "CloudTrail events for load balancer lb-1 could not be read")
+}
+
 test_gate_false_with_cloudtrail_error_passes if {
 	inp := record_with_errors("failed", [], [cloudtrail_error])
 	count(data.compliance_framework.elbv2_asset_disposal.violation) == 0 with input as inp with data.require_disposal_audit_events as false # regal ignore:unresolved-reference

@@ -1,5 +1,7 @@
 package compliance_framework.elbv2_edge_endpoint_inventory
 
+import data.ccf_libs.collection
+
 # METADATA
 # title: ELBv2 internet-facing load balancer is inventoried
 # description: Checks whether an externally reachable load balancer has DNS inventory evidence and ownership metadata.
@@ -40,12 +42,6 @@ tags := object.get(input, "tags", {})
 required_owner_tag_keys := data.required_owner_tag_keys # regal ignore:unresolved-reference
 unknown_endpoint_scheme_action := data.unknown_endpoint_scheme_action # regal ignore:unresolved-reference
 
-# What the plugin could not read for this record; the fields that depend on it are empty or incomplete.
-uncollected_scopes := {scope |
-	some collection_error in object.get(input, ["collection", "errors"], [])
-	scope := object.get(collection_error, "scope", "")
-}
-
 skip_reason := sprintf("Resource type %q is not a load balancer; this policy only applies to loadbalancer records.", [resource_type]) if {
 	not resource_type == "loadbalancer"
 } else := sprintf("Load balancer %s is internal; edge endpoint inventory applies only to internet-facing load balancers.", [resource_id]) if {
@@ -59,7 +55,7 @@ skip_reason := sprintf("Resource type %q is not a load balancer; this policy onl
 	# Without a DNS name the load balancer is in violation whatever its tags say, so that is still reported.
 	scheme == "internet-facing"
 	dns_name_present
-	"tags" in uncollected_scopes
+	"tags" in collection.uncollected_scopes
 }
 
 title := sprintf("Validate ELBv2 edge endpoint inventory for %s", [resource_id])
@@ -89,7 +85,7 @@ violation[{"id": "dns_not_inventoried"}] if {
 violation[{"id": "owner_not_identified"}] if {
 	resource_type == "loadbalancer"
 	scheme == "internet-facing"
-	not "tags" in uncollected_scopes
+	not "tags" in collection.uncollected_scopes
 	not owner_tag_present
 }
 

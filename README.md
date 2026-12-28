@@ -49,9 +49,11 @@ Each policy evaluates documents where `input.resource.type == "loadbalancer"`.
 
 All policies skip non-`loadbalancer` records. `elbv2_edge_endpoint_inventory` also skips `internal` load balancers because the control applies only to externally reachable endpoints.
 
+`policies/lib` holds helpers in packages under `ccf_libs`. Policies import them; the agent does not evaluate them as policies.
+
 ### Data that could not be collected
 
-When the plugin cannot read something, it still sends the record, with the affected fields empty or incomplete and the cause in `collection.errors`. A policy whose verdict depends on that data gives a `skip_reason` and no violations, so that policy produces no evidence for the load balancer in that run:
+When the plugin cannot read something, it still sends the record, with the affected fields empty or incomplete and the cause in `collection.errors`. A policy whose verdict depends on that data gives a `skip_reason` and no violations, so that policy produces no evidence for the load balancer in that run. A skipped policy sends nothing, so its last verdict stays visible until a later run replaces it; the failed plugin run is the sign to look for.
 
 | Error scope | Policy | Skips when |
 | --- | --- | --- |
