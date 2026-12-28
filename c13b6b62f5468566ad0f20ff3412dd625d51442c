@@ -1,0 +1,2 @@
+lisa-addressed:
+- Edge policy scheme guard on the tags skip is now covered by the unknown-scheme tests; README wording on failed reads corrected.
