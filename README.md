@@ -55,7 +55,7 @@ All policies skip non-`loadbalancer` records. `elbv2_edge_endpoint_inventory` al
 
 ### Data that could not be collected
 
-When the plugin may not read something, it still sends the record, with the affected fields empty or incomplete and the cause in `collection.errors`. A policy whose verdict depends on that data gives a `skip_reason` and no violations, so no evidence is produced for the load balancer in that run:
+When the plugin cannot read something, it still sends the record, with the affected fields empty or incomplete and the cause in `collection.errors`. A policy whose verdict depends on that data gives a `skip_reason` and no violations, so that policy produces no evidence for the load balancer in that run:
 
 | Error scope | Policy | Skips when |
 | --- | --- | --- |

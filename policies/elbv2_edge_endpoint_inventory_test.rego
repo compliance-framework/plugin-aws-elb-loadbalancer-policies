@@ -145,20 +145,20 @@ test_no_collection_errors_keeps_violation if {
 }
 
 test_internal_loadbalancer_with_tags_error_skipped_as_internal if {
-	inp := untagged_with_errors({"scheme": "internal"}, [tags_error])
+	inp := untagged_with_errors({"scheme": "internal", "dns_name": "lb.example.elb.amazonaws.com"}, [tags_error])
 	count(data.compliance_framework.elbv2_edge_endpoint_inventory.violation) == 0 with input as inp
 	reason := data.compliance_framework.elbv2_edge_endpoint_inventory.skip_reason with input as inp
 	contains(reason, "is internal")
 }
 
 test_unknown_scheme_with_tags_error_keeps_violation if {
-	inp := untagged_with_errors({"scheme": "private"}, [tags_error])
+	inp := untagged_with_errors({"scheme": "private", "dns_name": "lb.example.elb.amazonaws.com"}, [tags_error])
 	object.keys(data.compliance_framework.elbv2_edge_endpoint_inventory.violation) == {{"id": "scheme_unknown"}} with input as inp
 	not data.compliance_framework.elbv2_edge_endpoint_inventory.skip_reason with input as inp
 }
 
 test_unknown_scheme_skip_with_tags_error_keeps_its_reason if {
-	inp := untagged_with_errors({"scheme": "private"}, [tags_error])
+	inp := untagged_with_errors({"scheme": "private", "dns_name": "lb.example.elb.amazonaws.com"}, [tags_error])
 	count(data.compliance_framework.elbv2_edge_endpoint_inventory.violation) == 0 with input as inp with data.unknown_endpoint_scheme_action as "skip" # regal ignore:unresolved-reference
 	reason := data.compliance_framework.elbv2_edge_endpoint_inventory.skip_reason with input as inp with data.unknown_endpoint_scheme_action as "skip" # regal ignore:unresolved-reference
 	contains(reason, "unknown scheme")
