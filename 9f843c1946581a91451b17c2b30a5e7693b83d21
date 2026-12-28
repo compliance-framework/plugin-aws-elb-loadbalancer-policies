@@ -1,0 +1,4 @@
+lisa-design:
+- CORRECTION, replaces the earlier decision to repeat the scope helper in four policies: that reason was wrong. The evaluator (api v0.23.0 pkg/policyeval, used by agent v0.10.0) evaluates only packages under compliance_framework and loads others for import only. The helper is now policies/lib/collection.rego, package ccf_libs.collection.
+- Known limit: agent v0.7.0 (plugin-aws-elb v0.1.0 only) has no such filter. It returns "evidence title is required" for the library package on every load balancer, so its runs are marked failed; the evidence itself is still produced. Plugin v0.1.1 and later use agent v0.9.1 or newer.
+- Events read before a failed CloudTrail lookup do not settle a verdict, even a delete event or an unattributable change. Tests pin this as the current behaviour; whether it should stay is an open question for a human.
