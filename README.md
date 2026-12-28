@@ -31,15 +31,11 @@ Each policy evaluates documents where `input.resource.type == "loadbalancer"`.
     ]
   },
   "tags": { "owner": "platform-team" },
-  "collection": {
-    "errors": [
-      {"scope": "tags", "message": "describe_tags ...: AccessDenied"}
-    ]
-  }
+  "collection": { "errors": [] }
 }
 ```
 
-`collection.errors` lists what the plugin could not read for this record. It is empty when everything was collected, and a missing `collection` or `errors` is treated the same way.
+`collection.errors` lists what the plugin could not read for this record, as `{"scope": "tags", "message": "..."}` entries. It is empty when everything was collected, and a missing `collection` or `errors` is treated the same way.
 
 ## Implemented policy packages
 
