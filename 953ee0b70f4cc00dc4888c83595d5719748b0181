@@ -6,3 +6,9 @@ lisa-design:
 - skip_reason stays one else-chain, so it has one value whatever the error combination; violations are guarded too, not only suppressed by the skip.
 - The scope helper is repeated in the four policies instead of a shared package: the agent evaluates every package in the bundle as a policy.
 - skip_reason names what was not read but not the raw error message, which carries AWS request ids and is already logged by the plugin run.
+
+lisa-selfreview:
+Pass 1:
+- CORE-TEST-001 (must-fix): the scheme guard of the edge policy's tags skip had no test that fails without it (found by removing each added line in turn). Fixed.
+- CORE-DOC-001 (should-fix): README said "may not read" and "no evidence for the load balancer"; it is any failed read, and only that policy's evidence. Fixed.
+- CORE-DUP-001 (should-fix, dismissed): uncollected_scopes is repeated in four policies; deliberate, see lisa-design.
