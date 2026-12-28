@@ -1,2 +1,7 @@
 lisa-addressed:
 - Edge policy scheme guard on the tags skip is now covered by the unknown-scheme tests; README wording on failed reads corrected.
+
+lisa-selfreview:
+Pass 2:
+- CORE-DOC-001 (should-fix): the README example showed an owner tag next to a tags error, a record the plugin never sends. Fixed.
+Pass 3: no findings. Nothing deferred.
