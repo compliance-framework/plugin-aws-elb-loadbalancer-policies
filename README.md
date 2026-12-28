@@ -49,11 +49,9 @@ Each policy evaluates documents where `input.resource.type == "loadbalancer"`.
 
 All policies skip non-`loadbalancer` records. `elbv2_edge_endpoint_inventory` also skips `internal` load balancers because the control applies only to externally reachable endpoints.
 
-`policies/lib` holds helpers in packages under `ccf_libs`. Policies import them; the agent does not evaluate them as policies.
-
 ### Data that could not be collected
 
-When the plugin cannot read something, it still sends the record, with the affected fields empty or incomplete and the cause in `collection.errors`. A policy whose verdict depends on that data gives a `skip_reason` and no violations, so that policy produces no evidence for the load balancer in that run. A skipped policy sends nothing, so its last verdict stays visible until a later run replaces it; the failed plugin run is the sign to look for.
+When the plugin cannot read something, it still sends the record, with the affected fields empty or incomplete and the cause in `collection.errors`. A policy whose verdict depends on that data gives a `skip_reason` and no violations, so that policy produces no evidence for the load balancer in that run. A skipped policy sends nothing, so its last verdict stays the latest one until a later run replaces it, and is marked expired after a month by default; the failed plugin run is the sign to look for.
 
 | Error scope | Policy | Skips when |
 | --- | --- | --- |
@@ -62,7 +60,7 @@ When the plugin cannot read something, it still sends the record, with the affec
 | `cloudtrail_events` | `elbv2_management_change_audit_events` | `data.require_management_audit_events` is `true`. |
 | `cloudtrail_events` | `elbv2_asset_disposal` | `data.require_disposal_audit_events` is `true` and the state is not `active` or `provisioning`. |
 
-A CloudTrail lookup can fail after some events were read. Both CloudTrail policies skip then too, because the list may be missing events. Errors with any other scope do not change a verdict.
+A CloudTrail lookup can fail after some events were read. Both CloudTrail policies skip then too, whatever was read, because an event that was not read could change the verdict again. Errors with any other scope do not change a verdict.
 
 ## Policy data
 

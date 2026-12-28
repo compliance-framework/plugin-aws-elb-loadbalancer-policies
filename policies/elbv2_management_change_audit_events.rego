@@ -1,7 +1,5 @@
 package compliance_framework.elbv2_management_change_audit_events
 
-import data.ccf_libs.collection
-
 # METADATA
 # title: ELBv2 load balancer management changes are audited
 # description: Checks whether listener and rule management changes are present, attributable, and timely when management audit enforcement is enabled.
@@ -73,11 +71,19 @@ event_times := [parsed |
 	parsed := time.parse_rfc3339_ns(event_time)
 ]
 
+# What the plugin could not read for this record; the fields that depend on it are empty or incomplete.
+# Repeated in four policies, not shared: agent libraries before v0.7.1 (plugin-aws-elb v0.1.0 has v0.7.0) evaluate
+# every package of the bundle as a policy. collection_errors_test.rego keeps the copies the same.
+uncollected_scopes := {scope |
+	some collection_error in object.get(input, ["collection", "errors"], [])
+	scope := object.get(collection_error, "scope", "")
+}
+
 skip_reason := sprintf("Resource type %q is not a load balancer; this policy only applies to loadbalancer records.", [resource_type]) if {
 	not resource_type == "loadbalancer"
 } else := sprintf("CloudTrail events for load balancer %s could not be read; its management change audit events were not checked.", [resource_id]) if {
 	require_management_audit_events
-	"cloudtrail_events" in collection.uncollected_scopes
+	"cloudtrail_events" in uncollected_scopes
 }
 
 title := sprintf("Validate ELBv2 management change audit events for %s", [resource_id])
@@ -102,21 +108,21 @@ management_event_stale if {
 violation[{"id": "management_events_missing"}] if {
 	resource_type == "loadbalancer"
 	require_management_audit_events
-	not "cloudtrail_events" in collection.uncollected_scopes
+	not "cloudtrail_events" in uncollected_scopes
 	count(management_events) == 0
 }
 
 violation[{"id": "management_event_unattributable"}] if {
 	resource_type == "loadbalancer"
 	require_management_audit_events
-	not "cloudtrail_events" in collection.uncollected_scopes
+	not "cloudtrail_events" in uncollected_scopes
 	unattributable_event_exists
 }
 
 violation[{"id": "management_event_stale"}] if {
 	resource_type == "loadbalancer"
 	require_management_audit_events
-	not "cloudtrail_events" in collection.uncollected_scopes
+	not "cloudtrail_events" in uncollected_scopes
 	count(management_events) > 0
 	management_event_stale
 }
