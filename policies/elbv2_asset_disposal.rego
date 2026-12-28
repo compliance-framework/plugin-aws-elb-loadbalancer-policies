@@ -42,8 +42,20 @@ events := object.get(dynamic, "cloudtrail_events", [])
 require_disposal_audit_events := data.require_disposal_audit_events # regal ignore:unresolved-reference
 disposal_delete_event_names := data.disposal_delete_event_names # regal ignore:unresolved-reference
 
+# What the plugin could not read for this record; the fields that depend on it are empty or incomplete.
+# Repeated in four policies, not shared: agent libraries before v0.7.1 (plugin-aws-elb v0.1.0 has v0.7.0) evaluate
+# every package of the bundle as a policy. collection_errors_test.rego keeps the copies the same.
+uncollected_scopes := {scope |
+	some collection_error in object.get(input, ["collection", "errors"], [])
+	scope := object.get(collection_error, "scope", "")
+}
+
 skip_reason := sprintf("Resource type %q is not a load balancer; this policy only applies to loadbalancer records.", [resource_type]) if {
 	not resource_type == "loadbalancer"
+} else := sprintf("CloudTrail events for load balancer %s could not be read; its disposal audit evidence was not checked.", [resource_id]) if {
+	require_disposal_audit_events
+	not active_or_provisioning_state
+	"cloudtrail_events" in uncollected_scopes
 }
 
 title := sprintf("Validate ELBv2 asset disposal audit evidence for %s", [resource_id])
@@ -63,5 +75,6 @@ violation[{"id": "disposal_process_unverified"}] if {
 	resource_type == "loadbalancer"
 	require_disposal_audit_events
 	not active_or_provisioning_state
+	not "cloudtrail_events" in uncollected_scopes
 	not delete_event_exists
 }

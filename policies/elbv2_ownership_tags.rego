@@ -36,8 +36,18 @@ resource_id := object.get(resource, "id", "unknown")
 tags := object.get(input, "tags", {})
 required_owner_tag_keys := data.required_owner_tag_keys # regal ignore:unresolved-reference
 
+# What the plugin could not read for this record; the fields that depend on it are empty or incomplete.
+# Repeated in four policies, not shared: agent libraries before v0.7.1 (plugin-aws-elb v0.1.0 has v0.7.0) evaluate
+# every package of the bundle as a policy. collection_errors_test.rego keeps the copies the same.
+uncollected_scopes := {scope |
+	some collection_error in object.get(input, ["collection", "errors"], [])
+	scope := object.get(collection_error, "scope", "")
+}
+
 skip_reason := sprintf("Resource type %q is not a load balancer; this policy only applies to loadbalancer records.", [resource_type]) if {
 	not resource_type == "loadbalancer"
+} else := sprintf("Tags of load balancer %s could not be read; its ownership tags were not checked.", [resource_id]) if {
+	"tags" in uncollected_scopes
 }
 
 title := sprintf("Validate ELBv2 ownership tags for %s", [resource_id])
@@ -51,5 +61,6 @@ owner_tag_present if {
 
 violation[{"id": "owner_tags_missing"}] if {
 	resource_type == "loadbalancer"
+	not "tags" in uncollected_scopes
 	not owner_tag_present
 }
