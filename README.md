@@ -30,9 +30,16 @@ Each policy evaluates documents where `input.resource.type == "loadbalancer"`.
       {"event_name": "ModifyListener", "event_time": "2026-04-01T10:00:00Z", "user_identity_arn": "arn:aws:iam::123456789012:role/admin"}
     ]
   },
-  "tags": { "owner": "platform-team" }
+  "tags": { "owner": "platform-team" },
+  "collection": {
+    "errors": [
+      {"scope": "tags", "message": "describe_tags ...: AccessDenied"}
+    ]
+  }
 }
 ```
+
+`collection.errors` lists what the plugin could not read for this record. It is empty when everything was collected, and a missing `collection` or `errors` is treated the same way.
 
 ## Implemented policy packages
 
@@ -45,6 +52,19 @@ Each policy evaluates documents where `input.resource.type == "loadbalancer"`.
 | `compliance_framework.elbv2_management_change_audit_events` | Optionally verifies listener/rule management changes are present, attributable, and timely. | `ELBV2_MANAGEMENT_CHANGE_AUDIT_EVENTS` | `ctrl-cc6-2-015`, `ctrl-cc6-2-019`, `ctrl-cc6-3-013`, `ctrl-cc6-7-018` |
 
 All policies skip non-`loadbalancer` records. `elbv2_edge_endpoint_inventory` also skips `internal` load balancers because the control applies only to externally reachable endpoints.
+
+### Data that could not be collected
+
+When the plugin may not read something, it still sends the record, with the affected fields empty or incomplete and the cause in `collection.errors`. A policy whose verdict depends on that data gives a `skip_reason` and no violations, so no evidence is produced for the load balancer in that run:
+
+| Error scope | Policy | Skips when |
+| --- | --- | --- |
+| `tags` | `elbv2_ownership_tags` | Always. |
+| `tags` | `elbv2_edge_endpoint_inventory` | The load balancer is internet-facing and has a DNS name. Without a DNS name it is in violation whatever its tags say, so `dns_not_inventoried` is still reported, without `owner_not_identified`. |
+| `cloudtrail_events` | `elbv2_management_change_audit_events` | `data.require_management_audit_events` is `true`. |
+| `cloudtrail_events` | `elbv2_asset_disposal` | `data.require_disposal_audit_events` is `true` and the state is not `active` or `provisioning`. |
+
+A CloudTrail lookup can fail after some events were read. Both CloudTrail policies skip then too, because the list may be missing events. Errors with any other scope do not change a verdict.
 
 ## Policy data
 
