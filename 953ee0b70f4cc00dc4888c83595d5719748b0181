@@ -1,0 +1,8 @@
+lisa-design:
+- elbv2_edge_endpoint_inventory does not skip on a tags error when an internet-facing load balancer has no DNS name: that violation comes from config, which was read, so dns_not_inventoried is still reported (alone; owner_not_identified is never reported when tags were not read).
+- Edge skip precedence: not a load balancer > internal > unknown scheme (when configured to skip) > tags not read. An unknown scheme that counts as a violation stays a violation, tags are not needed for it.
+- A cloudtrail_events error skips both CloudTrail policies even when some events are present: the plugin keeps the pages read before the failure, so the list may be incomplete. Partial events are not used for a verdict, neither pass nor violation.
+- With enforcement off, or for disposal in an active/provisioning state, the CloudTrail policies still pass on that error, because they do not look at events.
+- skip_reason stays one else-chain, so it has one value whatever the error combination; violations are guarded too, not only suppressed by the skip.
+- The scope helper is repeated in the four policies instead of a shared package: the agent evaluates every package in the bundle as a policy.
+- skip_reason names what was not read but not the raw error message, which carries AWS request ids and is already logged by the plugin run.
